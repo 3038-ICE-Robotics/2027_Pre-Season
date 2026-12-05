@@ -12,6 +12,7 @@ import org.wpilib.math.util.MathUtil;
 public class Robot extends TimedRobot {
   private final Gamepad controller = new Gamepad(0);
   private final Drivetrain swerve = new Drivetrain();
+  private final simpleActuator motor = new simpleActuator();
 
   // Slew rate limiters to make joystick inputs more gentle; 1/3 sec from 0 to 1.
   private final SlewRateLimiter xVelocityLimiter = new SlewRateLimiter(3);
@@ -50,6 +51,15 @@ public class Robot extends TimedRobot {
     final var rot =
         -rotLimiter.calculate(MathUtil.applyDeadband(controller.getRightX(), 0.02))
             * Drivetrain.MAX_ANGULAR_VELOCITY;
+
+    if (controller.getMisc6ButtonPressed())
+    {
+      motor.drive();
+    }
+    else
+    {
+      motor.stop();
+    }
 
     swerve.drive(xVelocity, yVelocity, rot, fieldRelative, getPeriod());
   }
