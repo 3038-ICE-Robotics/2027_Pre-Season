@@ -5,12 +5,13 @@
 package first.robot;
 
 import org.wpilib.driverstation.Gamepad;
+import org.wpilib.driverstation.Joystick;
 import org.wpilib.framework.TimedRobot;
 import org.wpilib.math.filter.SlewRateLimiter;
 import org.wpilib.math.util.MathUtil;
 
 public class Robot extends TimedRobot {
-  private final Gamepad controller = new Gamepad(0);
+  private final Joystick controller = new Joystick(0);
   private final Drivetrain swerve = new Drivetrain();
   private final simpleActuator motor = new simpleActuator();
 
@@ -34,14 +35,14 @@ public class Robot extends TimedRobot {
     // Get the x velocity. We are inverting this because gamepads return
     // negative values when we push forward.
     final var xVelocity =
-        -xVelocityLimiter.calculate(MathUtil.applyDeadband(controller.getLeftY(), 0.02))
+        -xVelocityLimiter.calculate(MathUtil.applyDeadband(controller.getY(), 0.02))
             * Drivetrain.MAX_VELOCITY;
 
     // Get the y velocity or sideways/strafe velocity. We are inverting this because
     // we want a positive value when we pull to the left. Xbox controllers
     // return positive values when you pull to the right by default.
     final var yVelocity =
-        -yVelocityLimiter.calculate(MathUtil.applyDeadband(controller.getLeftX(), 0.02))
+        -yVelocityLimiter.calculate(MathUtil.applyDeadband(controller.getX(), 0.02))
             * Drivetrain.MAX_VELOCITY;
 
     // Get the rate of angular rotation. We are inverting this because we want a
@@ -49,10 +50,10 @@ public class Robot extends TimedRobot {
     // mathematics). Xbox controllers return positive values when you pull to
     // the right by default.
     final var rot =
-        -rotLimiter.calculate(MathUtil.applyDeadband(controller.getRightX(), 0.02))
+        -rotLimiter.calculate(MathUtil.applyDeadband(controller.getTwist(), 0.02))
             * Drivetrain.MAX_ANGULAR_VELOCITY;
 
-    if (controller.getMisc6ButtonPressed())
+    if (controller.getRawButton(0))
     {
       motor.drive();
     }
